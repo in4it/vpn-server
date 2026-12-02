@@ -1,5 +1,10 @@
 # Release Notes
 
+## Version v1.1.25
+* Security: images rebuilt with the latest Ubuntu security updates
+* Security: cross-spawn 7.1.2 in the webapp build tooling (GHSA-ghv9-86vm-4v8m)
+* Dependency updates (golang-jwt v5.4.0, gopacket v1.8.1, go-devops-platform v0.1.20 with AWS SDK updates, npm packages)
+
 ## Version v1.1.24
 * Security: Go 1.26.11, which fixes an HTTP server crash (net/http, GO-2026-6859)
 * Security: images rebuilt with the Ubuntu kernel security update for CVE-2026-98432
