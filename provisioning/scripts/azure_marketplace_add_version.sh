@@ -15,8 +15,9 @@
 #      .../versions/1.1.21), so amd64 and arm64 plans keep their own image.
 #   3. Checks that the new gallery image versions exist (az sig image-version).
 #   4. Prints the changes and asks for confirmation (once, for all offers).
-#   5. Submits the changes, publishes every changed offer to preview, and waits
-#      for the results.
+#   5. Submits the changes (and waits for them to be saved), then publishes every
+#      changed offer to preview. It doesn't wait for the publish: certification
+#      takes hours, and Partner Center emails the result.
 #
 # After checking the offers in preview, run it again with --live to publish the
 # preview submissions live.
@@ -207,6 +208,16 @@ wait_for_job() {
   die "$2: job ${job_id} is still running after an hour, check Partner Center"
 }
 
+# submit_job <configure-status-json> <offer-id> <target>: a publish (submission)
+# job runs certification, which takes hours: don't wait for it, Partner Center
+# emails the result
+submit_job() {
+  local job_id
+  job_id="$(jq -r '.jobId // empty' <<<"$1")"
+  [ -n "$job_id" ] || die "$2: unexpected configure response: $1"
+  echo "==> $2: publish to $3 submitted (job ${job_id}). Certification takes a few hours, Partner Center emails the result." >&2
+}
+
 submission_payload() { # submission_payload <product-id> <targetType> [resources-json-array]
   jq -n --arg schema "$CONFIGURE_SCHEMA" --arg subschema "$SUBMISSION_SCHEMA" --arg product "$1" \
     --arg target "$2" --argjson resources "${3:-[]}" '
@@ -221,7 +232,7 @@ if [ "$LIVE" = "1" ]; then
   [ "${DRY_RUN:-}" = "1" ] && { echo "==> Dry run: not submitted." >&2; exit 0; }
   confirm "Publish live?"
   for offer in "${OFFERS[@]}"; do
-    wait_for_job "$(api POST "configure?\$version=2022-03-01-preview2" "$(submission_payload "${offer%% *}" live)")" "${offer#* }"
+    submit_job "$(api POST "configure?\$version=2022-03-01-preview2" "$(submission_payload "${offer%% *}" live)")" "${offer#* }" live
   done
   exit 0
 fi
@@ -304,11 +315,12 @@ for p in "${EDITS[@]}"; do
   wait_for_job "$(api POST "configure?\$version=2022-03-01-preview2" "${p#*$'\t'}")" "${p%%$'\t'*}"
 done
 for offer in "${PUBLISH[@]}"; do
-  wait_for_job "$(api POST "configure?\$version=2022-03-01-preview2" "$(submission_payload "${offer%% *}" preview)")" "${offer#* }"
+  submit_job "$(api POST "configure?\$version=2022-03-01-preview2" "$(submission_payload "${offer%% *}" preview)")" "${offer#* }" preview
 done
 cat >&2 <<EOF
 
-Version ${VERSION_NUMBER} is being published to preview. Once the previews are
-ready in Partner Center and checked, publish them live with:
+Version ${VERSION_NUMBER} is being published to preview. Once certification
+passed (Partner Center emails the result) and the previews are checked,
+publish them live with:
   make release-azure-marketplace-live
 EOF
