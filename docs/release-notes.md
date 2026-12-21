@@ -1,5 +1,11 @@
 # Release Notes
 
+## Version v1.1.26
+* Security: Go 1.26.12, which fixes excessive CPU and memory use in HTTP request and form parsing (net/http, mime/multipart: GO-2026-7037, GO-2026-7039, GO-2026-7051, GO-2026-7052) and HTTP/2 connection pooling through HTTPS proxies (GO-2026-7049)
+* Security: golang.org/x/net v0.65.0 (GO-2026-7051, GO-2026-7052)
+* Security: images rebuilt with the latest Ubuntu security updates
+* Dependency updates (golang.org/x/crypto v0.62.0 and other golang.org/x packages, go-devops-platform v0.1.21 with AWS SDK updates, npm packages)
+
 ## Version v1.1.25
 * Security: images rebuilt with the latest Ubuntu security updates
 * Security: cross-spawn 7.1.2 in the webapp build tooling (GHSA-ghv9-86vm-4v8m)
