@@ -50,7 +50,11 @@ install-azure-arm64:
 	cd provisioning && packer build -var image_version=$(shell cat latest) packer-azure-arm64.pkr.hcl
 
 install-digitalocean:
+	set -a; if [ -z "$$DIGITALOCEAN_API_TOKEN" ] && [ -f .env ]; then . ./.env; fi; set +a; \
 	cd provisioning && packer build packer-digitalocean-amd64.pkr.hcl
+
+release-digitalocean:
+	provisioning/scripts/digitalocean_marketplace_release.sh
 
 release-azure-marketplace:
 	provisioning/scripts/azure_marketplace_add_version.sh
