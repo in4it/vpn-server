@@ -52,6 +52,9 @@ install-azure-arm64:
 install-digitalocean:
 	cd provisioning && packer build packer-digitalocean-amd64.pkr.hcl
 
+release-digitalocean:
+	provisioning/scripts/digitalocean_marketplace_release.sh
+
 release-azure-marketplace:
 	provisioning/scripts/azure_marketplace_add_version.sh
 
