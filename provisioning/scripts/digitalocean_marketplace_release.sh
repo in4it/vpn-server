@@ -18,9 +18,9 @@
 #   [snapshot-id|latest]  Optional. Defaults to the newest snapshot.
 #   [version]             Optional. Defaults to the contents of ./latest.
 #
-# Environment:
+# Configuration (environment, or .env in the root of the repo, which is gitignored):
 #   DIGITALOCEAN_API_TOKEN  Token with write access, of the team that owns the
-#                           listing. Defaults to the token doctl is logged in with.
+#                           listing and the snapshot.
 #   DIGITALOCEAN_APP_ID     Optional. App ID of the listing (it's in the Vendor
 #                           Portal URL). Defaults to the VPN Server listing.
 #   ASSUME_YES=1            Skip the confirmation prompt.
@@ -35,6 +35,11 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 API="https://api.digitalocean.com"
 GITHUB_REPO="in4it/vpn-server"
 SNAPSHOT_PREFIX="in4it-vpn-server-"
+
+if [ -z "${DIGITALOCEAN_API_TOKEN:-}" ] && [ -f "${REPO_ROOT}/.env" ]; then
+  # shellcheck disable=SC1091
+  . "${REPO_ROOT}/.env"
+fi
 APP_ID="${DIGITALOCEAN_APP_ID:-028205d47f962c993a3be564}" # https://marketplace.digitalocean.com/apps/vpn-server
 
 die() { echo "error: $*" >&2; exit 1; }
@@ -52,10 +57,7 @@ VERSION="${2:-$(tr -d '[:space:]' < "${REPO_ROOT}/latest")}"
 [ -n "$VERSION" ] || die "empty version"
 
 TOKEN="${DIGITALOCEAN_API_TOKEN:-}"
-if [ -z "$TOKEN" ] && command -v doctl >/dev/null 2>&1; then
-  TOKEN="$(doctl auth token)" || die "doctl isn't logged in"
-fi
-[ -n "$TOKEN" ] || die "set DIGITALOCEAN_API_TOKEN, or log in with doctl auth init"
+[ -n "$TOKEN" ] || die "set DIGITALOCEAN_API_TOKEN (environment or .env)"
 
 # api <method> <path> [json-body]: prints the response, fails on an HTTP error.
 # The token is passed on stdin, to keep it out of the process list.
