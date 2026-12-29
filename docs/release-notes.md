@@ -1,5 +1,13 @@
 # Release Notes
 
+## Version v1.1.27
+* Security: SAML library updates (gosaml2 v0.13.0, goxmldsig v1.6.2). On servers with a SAML provider configured, a request without a valid signature could cause excessive CPU and memory use (GHSA-2wj8-hm29-c84x, GHSA-vwxh-3gcr-r2xc, GHSA-88g8-7jmx-2v98, GHSA-g782-5f5f-vhqf, GHSA-xwwq-pphp-q897), and a captured encrypted assertion could be decrypted (CVE-2026-152870)
+* Security: a rejected SAML login returns a generic error. The reason is in the server log
+* SAML: if your identity provider encrypts assertions, it must sign the whole response or use AES-GCM. Assertions encrypted with AES-CBC in an unsigned response, or with RSA PKCS#1 v1.5 key transport, are rejected
+* SAML: assertions without an audience restriction are rejected
+* Security: images rebuilt with the latest Ubuntu security updates
+* Dependency updates (go-devops-platform v0.1.22)
+
 ## Version v1.1.26
 * Security: Go 1.26.12, which fixes excessive CPU and memory use in HTTP request and form parsing (net/http, mime/multipart: GO-2026-7037, GO-2026-7039, GO-2026-7051, GO-2026-7052) and HTTP/2 connection pooling through HTTPS proxies (GO-2026-7049)
 * Security: golang.org/x/net v0.65.0 (GO-2026-7051, GO-2026-7052)
