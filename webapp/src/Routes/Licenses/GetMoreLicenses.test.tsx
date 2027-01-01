@@ -24,6 +24,15 @@ describe('GetMoreLicenses', () => {
     expect(await screen.findByText(/Refreshed licenses/)).toBeInTheDocument()
   })
 
+  it('sends the license reference to Stripe', async () => {
+    installFetchMock([
+      { match: '/license/get-more', response: { currentUserCount: 3, licenseUserCount: 10, key: 'k'.repeat(236), reference: 'sha256_abc' } },
+    ])
+    renderWithProviders(<GetMoreLicenses />)
+    const link = (await screen.findByRole('button', { name: 'Buy More Licenses' })).closest('a')
+    expect(new URL(link!.href).searchParams.get('client_reference_id')).toBe('sha256_abc')
+  })
+
   it('does not share its cache entry with GET /license', async () => {
     const fetchMock = installFetchMock([
       { match: '/license/get-more', response: { currentUserCount: 3, licenseUserCount: 10, key: 'stripe-key-abc' } },
