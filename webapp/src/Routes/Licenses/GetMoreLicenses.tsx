@@ -52,7 +52,8 @@ export function GetMoreLicenses() {
         Licenses are refreshed every 24h. You can refresh them manually by clicking the "Refresh License" button below.
       </Text>
       <Text fz="lg" fw={500} style={{marginTop: 20}}>
-        <a href={"https://buy.stripe.com/8wM6oA0fW6od1Yk3cc?client_reference_id="+data.key} target="_blank">
+        {/* the reference, not the key: Stripe drops a client_reference_id of more than 200 characters */}
+        <a href={"https://buy.stripe.com/8wM6oA0fW6od1Yk3cc?client_reference_id="+encodeURIComponent(data.reference ?? data.key)} target="_blank">
           <Button style={{marginRight: 20}}>Buy More Licenses</Button>
         </a>
         <a href="https://billing.stripe.com/p/login/bIYeVq90G0Df0hy6oo" target="_blank">

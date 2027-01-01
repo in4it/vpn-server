@@ -18,7 +18,7 @@ require (
 	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/in4it/go-devops-platform v0.1.22
+	github.com/in4it/go-devops-platform v0.1.23-0.20270101233303-9fc65c2e8017
 	github.com/russellhaering/gosaml2 v0.13.0 // indirect
 	github.com/russellhaering/goxmldsig v1.6.2 // indirect
 )
